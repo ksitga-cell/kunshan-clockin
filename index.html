@@ -1,37 +1,194 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>崑山科大工讀簽到系統</title>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 20px; text-align: center; background-color: #f5f5f5; }
-    .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); max-width: 400px; margin: 0 auto; }
-    h2 { color: #333; margin-bottom: 5px; }
-    #user-info { color: #666; font-size: 14px; margin-bottom: 25px; }
-    button { width: 100%; padding: 15px; margin: 8px 0; font-size: 18px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; }
-    .btn-in { background-color: #28a745; color: white; }
-    .btn-out { background-color: #dc3545; color: white; }
-    #status { margin-top: 20px; font-weight: bold; color: #0056b3; font-size: 15px; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      background: url('./bg.jpg') center center / cover no-repeat fixed;
+      color: #1f2937;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 20px;
+      padding: 28px 22px 24px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+      text-align: center;
+    }
+    .header-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #4b5563;
+      margin-bottom: 10px;
+    }
+    .org-badge {
+      background: #e6f4ea;
+      color: #137333;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #111827;
+    }
+    #user-info {
+      display: inline-block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+      background: rgba(243, 244, 246, 0.9);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin: 0 0 18px;
+    }
+    .clock-box {
+      background: rgba(248, 250, 252, 0.88);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 12px;
+      margin-bottom: 22px;
+    }
+    #liveDate {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+    #liveTime {
+      font-size: 32px;
+      font-weight: 700;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
+    }
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    button {
+      width: 100%;
+      padding: 15px 16px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .btn-in {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28);
+    }
+    .btn-out {
+      background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.25);
+    }
+    #status {
+      margin-top: 16px;
+      font-weight: 600;
+      color: #0056b3;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 20px;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+    .footer-tip {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #6b7280;
+    }
   </style>
 </head>
 <body>
   <div class="card">
+    <div class="header-meta">
+      <span>崑山科技大學</span>
+      <span class="org-badge">總務處</span>
+    </div>
     <h2>崑山科大工讀簽到</h2>
     <p id="user-info">載入個人資訊中...</p>
-    
-    <button class="btn-in" onclick="clockIn('上班')">上班打卡</button>
-    <button class="btn-out" onclick="clockIn('下班')">下班打卡</button>
-    
+
+    <div class="clock-box">
+      <div id="liveDate">載入日期中...</div>
+      <div id="liveTime">--:--:--</div>
+    </div>
+
+    <div class="btn-group">
+      <button id="btnIn" class="btn-in" onclick="clockIn('上班')" disabled>
+        <span>☀️</span><span>上班打卡</span>
+      </button>
+      <button id="btnOut" class="btn-out" onclick="clockIn('下班')" disabled>
+        <span>🌙</span><span>下班打卡</span>
+      </button>
+    </div>
+
     <div id="status"></div>
+    <div class="footer-tip">請於校內指定範圍內開啟定位打卡</div>
   </div>
 
   <script>
-    // 請替換為第一步取得的 LIFF ID 與第二步取得的 GAS Web App URL
-    const LIFF_ID = "2012273086-9FqH4X6N"; 
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbw-H23_ep1FPtQA4yR1Tndz79U9I5Y_3oh1YmxiwFYhdPbAaZMMrl-mmhmwFz1ed389/exec"; 
+    const LIFF_ID = "2012273086-9FqH4X6N";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbw-H23_ep1FPtQA4yR1Tndz79U9I5Y_3oh1YmxiwFYhdPbAaZMMrl-mmhmwFz1ed389/exec";
     let currentUser = null;
+
+    function updateClock() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('zh-TW', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        weekday: 'short'
+      });
+      const timeStr = now.toLocaleTimeString('zh-TW', {
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      document.getElementById('liveDate').innerText = dateStr;
+      document.getElementById('liveTime').innerText = timeStr;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    function setButtonsDisabled(disabled) {
+      document.getElementById('btnIn').disabled = disabled;
+      document.getElementById('btnOut').disabled = disabled;
+    }
 
     async function initLiff() {
       try {
@@ -42,6 +199,7 @@
           const profile = await liff.getProfile();
           currentUser = profile;
           document.getElementById('user-info').innerText = `哈囉，${profile.displayName}`;
+          setButtonsDisabled(false);
         }
       } catch (err) {
         document.getElementById('status').innerText = "LIFF 初始化失敗：" + err.message;
@@ -50,10 +208,17 @@
 
     function clockIn(type) {
       const statusDiv = document.getElementById('status');
+      if (!currentUser) {
+        statusDiv.innerText = "尚未取得使用者資訊，請稍候再試";
+        return;
+      }
+
+      setButtonsDisabled(true);
       statusDiv.innerText = "正在取得校區 GPS 定位...";
 
       if (!navigator.geolocation) {
         alert("您的裝置不支援 GPS 地理定位");
+        setButtonsDisabled(false);
         return;
       }
 
@@ -80,9 +245,12 @@
           }
         } catch (err) {
           statusDiv.innerText = "打卡連線失敗，請檢查網路連線";
+        } finally {
+          setButtonsDisabled(false);
         }
       }, (err) => {
         statusDiv.innerText = "無法取得定位，請確認已授權手機瀏覽器存取「精確位置」";
+        setButtonsDisabled(false);
       }, { enableHighAccuracy: true, timeout: 10000 });
     }
 
